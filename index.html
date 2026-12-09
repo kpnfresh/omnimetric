@@ -100,6 +100,8 @@ tr.gsel .rowbtn{color:var(--accent-d);font-weight:650}
 .tin.set{background:var(--accent-soft);color:var(--accent-d);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .tin.set:hover{background:rgba(0,113,227,.14)}
 tr.total .tin{background:#fff}
+.th-set{margin-top:6px;display:flex;justify-content:flex-end}
+.tin.all{width:64px;background:#fff;box-shadow:inset 0 0 0 1px var(--accent-line)}
 .sel,.ms-btn{appearance:none;-webkit-appearance:none;border:0;background-color:var(--fill);border-radius:10px;
   padding:8px 32px 8px 14px;cursor:pointer;font-weight:500;min-height:38px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2386868B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -307,8 +309,6 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:10px 0 4px}
         <input type="date" class="dateinp" id="inDate"></div>
       <div class="fg" id="gMeasure" hidden><label for="selMeasure">Metric shown by store</label>
         <select class="sel" id="selMeasure"></select></div>
-      <div class="fg" id="gM1" hidden><label for="selM1">M-1 month</label>
-        <select class="sel small" id="selM1"></select></div>
       <div class="fg" id="gBasis" hidden><span class="lbl" id="l-basis">Target % means</span>
         <div class="seg" role="group" aria-labelledby="l-basis" id="segBasis">
           <button type="button" data-v="growth" aria-pressed="true">Growth on M-1</button>
@@ -424,6 +424,7 @@ setDayCols(new Date(DATA.lastDate+'T00:00:00Z'));
 /* ---------- Target: M-2, M-1, target % (overall / cluster / store), target value ---------- */
 S.tm1=(DATA.monthLast[latestYm]<DATA.monthDays[latestYm])?ymShift(latestYm,-1):latestYm;   // M-1 = last completed month
 if(!months.includes(S.tm1))S.tm1=latestYm;
+S.tm2=ymShift(S.tm1,-1);                         // M-2 defaults to the month before M-1, can be changed
 S.tb='growth';                                   // 'growth': M-1 x (1 + t%)   |   'of': M-1 x t%
 let ALLT={};try{ALLT=JSON.parse(localStorage.getItem('omni_targets_v1')||'{}')||{}}catch(_){ALLT={}}
 const saveT=()=>{try{localStorage.setItem('omni_targets_v1',JSON.stringify(ALLT))}catch(_){}};
@@ -441,7 +442,7 @@ function recomputeSel(){
 }
 
 /* ---------- aggregation ---------- */
-const colKeys=()=>isG()?S.d:isT()?[ymShift(S.tm1,-1),S.tm1]:(S.gran==='month'?S.m:S.w);
+const colKeys=()=>isG()?S.d:isT()?[S.tm2,S.tm1]:(S.gran==='month'?S.m:S.w);
 function compute(){
   const map=new Map();
   colKeys().forEach((k,i)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
@@ -564,7 +565,7 @@ function renderGrowth(grand,defs){
 function renderTarget(){
   $('#gSummary').hidden=true;
   const em=S.measure,pctM=PCT_METRICS.has(em),bs=S.tb==='growth'?0:100;
-  const T=tState(),M1=S.tm1,M2=ymShift(M1,-1),MT=ymShift(M1,1);
+  const T=tState(),M1=S.tm1,M2=S.tm2,MT=ymShift(M1,1);
   const acc=compute();
   const idx=[...stores.keys()].filter(s=>sel[s]).sort(cmpStore);
   // effective target % for a store: its own entry, else its cluster's, else the overall one, else the neutral default
@@ -586,24 +587,29 @@ function renderTarget(){
     return {m2,m1,t,pi:p,st,ex:T.st[st[0]]};
   });
   const tin=(k,label,ex,ph)=>`<span class="tw"><input class="tin${ex!==undefined?' set':''}" type="number" step="0.1" inputmode="decimal" data-k="${esc(k)}" aria-label="Target % for ${esc(label)}" value="${ex!==undefined?ex:''}" placeholder="${(+ph).toFixed(1)}"><i>%</i></span>`;
-  const th=(a,b,cls)=>`<th${cls?` class="${cls}"`:''}><div class="gl">${a}</div><div class="cap">${b}</div></th>`;
   const cap=m=>DATA.monthLast[m]===undefined?'No data':mLabel(m);
-  const head=lead=>`<thead><tr>${lead.map(h=>`<th class="l">${h}</th>`).join('')}${th('M-2',cap(M2))}${th('M-1',cap(M1))}${th('MoM %','M-1 vs M-2')}${th('Target %',S.tb==='growth'?'growth on M-1':'of M-1')}${th('Target value',mLabel(MT),'cur')}</tr></thead>`;
+  const mTh=(w,m)=>`<th><div class="gl">${w==='m1'?'M-1':'M-2'}</div><select class="sel tm-sel" data-w="${w}" aria-label="${w==='m1'?'M-1':'M-2'} month">${[...new Set([...months,m])].sort((a,b)=>b-a).map(v=>`<option value="${v}"${v===m?' selected':''}>${mLabel(v)}</option>`).join('')}</select><div class="cap${DATA.monthLast[m]===undefined?' warn':''}">${DATA.monthLast[m]===undefined?'No data':'Full month'}</div></th>`;
+  const sTh=(kind,di,title,sub,cls)=>{const st=S.sort[kind],on=!!st&&st.i===di,ar=on?(st.dir===1?'&#9650;':'&#9660;'):'';
+    return `<th${cls?` class="${cls}"`:''}${on?` aria-sort="${st.dir===1?'ascending':'descending'}"`:''}><button type="button" class="sortbtn" data-kind="${kind}" data-di="${di}" title="Sort by ${title}"><span>${title}</span><small>${sub}</small><span class="ar">${ar}</span></button></th>`};
+  const tinAll=`<div class="th-set"><span class="tw"><input class="tin all" type="number" step="0.1" inputmode="decimal" data-k="all" aria-label="Same target % for every store shown" title="Type a % and press Enter: applies to every store shown (clears store / cluster overrides)" placeholder="All"><i>%</i></span></div>`;
+  const head=(lead,kind)=>`<thead><tr>${lead.map(h=>`<th class="l">${h}</th>`).join('')}${mTh('m2',M2)}${mTh('m1',M1)}${sTh(kind,0,'MoM %','M-1 vs M-2')}<th><div class="gl">Target %</div><div class="cap">${S.tb==='growth'?'growth on M-1':'of M-1'}</div>${tinAll}</th>${sTh(kind,1,'Target value',mLabel(MT),'cur')}</tr></thead>`;
+  const sortRows=(rows,kind)=>{const st=S.sort[kind];if(!st)return rows;const k=r=>st.i===0?growth(r.m1,r.m2):r.t;return rows.slice().sort((a,b)=>st.dir*(k(a)-k(b)))};
   const cells=(a,inp)=>`<td class="n">${fmt(a.m2)}</td><td class="n">${fmt(a.m1)}</td><td class="p">${pill(growth(a.m1,a.m2))}</td><td class="t">${inp}</td><td class="n cur">${fmt(a.t)}</td>`;
   const tot=agg(grand,gt,gps);
   const noneSet=!Object.keys(T.cl).length&&!Object.keys(T.st).length;
   const totRow=n=>`<tr class="total"><td class="l" colspan="${n}">Grand total</td>${cells(tot,tin('all','all stores',(T.all!==undefined&&noneSet)?T.all:undefined,tot.pi))}</tr>`;
   const none='<div class="empty"><b>No stores match these filters</b>Clear a cluster or store filter to see data.</div>';
 
-  const sBody=storeRows.map(r=>`<tr><td class="l id">${esc(r.st[3])}</td><td class="l id">${esc(r.st[0])}</td><td class="l">${esc(r.st[1])}</td><td class="l">${esc(r.st[2])}</td>${cells(r,tin('s:'+r.st[0],r.st[1],r.ex,r.pi))}</tr>`).join('');
+  const sBody=sortRows(storeRows,'tstore').map(r=>`<tr><td class="l id">${esc(r.st[3])}</td><td class="l id">${esc(r.st[0])}</td><td class="l">${esc(r.st[1])}</td><td class="l">${esc(r.st[2])}</td>${cells(r,tin('s:'+r.st[0],r.st[1],r.ex,r.pi))}</tr>`).join('');
   const clNames=[...clMap.keys()].sort((a,b)=>a.localeCompare(b));
-  const cBody=clNames.map(c=>{
-    const o=clMap.get(c),a=agg(o.a,o.t,o.ps);
+  const cRows=clNames.map(c=>{const o=clMap.get(c),a=agg(o.a,o.t,o.ps);a.c=c;a.o=o;return a});
+  const cBody=sortRows(cRows,'tcluster').map(a=>{
+    const c=a.c,o=a.o;
     const under=stores.some(st=>st[2]===c&&T.st[st[0]]!==undefined);
     return `<tr><td class="l">${esc(c)}</td><td class="l id">${o.n}</td>${cells(a,tin('c:'+c,c,(T.cl[c]!==undefined&&!under)?T.cl[c]:undefined,a.pi))}</tr>`;
   }).join('');
-  $('#storeWrap').innerHTML=idx.length?`<table aria-label="store target table">${head(['Fin code','Store ID','Store name','Cluster'])}<tbody>${sBody}${totRow(4)}</tbody></table>`:none;
-  $('#clusterWrap').innerHTML=idx.length?`<table aria-label="cluster target table">${head(['Cluster','Stores'])}<tbody>${cBody}${totRow(2)}</tbody></table>`:none;
+  $('#storeWrap').innerHTML=idx.length?`<table aria-label="store target table">${head(['Fin code','Store ID','Store name','Cluster'],'tstore')}<tbody>${sBody}${totRow(4)}</tbody></table>`:none;
+  $('#clusterWrap').innerHTML=idx.length?`<table aria-label="cluster target table">${head(['Cluster','Stores'],'tcluster')}<tbody>${cBody}${totRow(2)}</tbody></table>`:none;
   $('#clusterNote').textContent=`${clNames.length} cluster${clNames.length===1?'':'s'}`;
   $('#storeNote').textContent=`${METRICS[em]}, ${idx.length} store${idx.length===1?'':'s'}`;
   $('#chipMetric').textContent='Target';
@@ -737,11 +743,10 @@ function syncSeg(id,val){document.querySelectorAll(`#${id} button`).forEach(b=>b
 function syncControls(){
   const g=isG(),t=isT(),x=g||t,mon=S.gran==='month'&&!x;
   $('#gGran').hidden=x;$('#gDate').hidden=!g;$('#gMeasure').hidden=!x;
-  $('#gM1').hidden=!t;$('#gBasis').hidden=!t;$('#gClearT').hidden=!t;
+  $('#gBasis').hidden=!t;$('#gClearT').hidden=!t;
   if(x)$('#selMeasure').value=S.measure;
   if(g)$('#inDate').value=S.dd[0].toISOString().slice(0,10);
   if(t){
-    $('#selM1').innerHTML=months.slice().sort((a,b)=>b-a).map(v=>`<option value="${v}"${v===S.tm1?' selected':''}>${mLabel(v)}</option>`).join('');
     syncSeg('segBasis',S.tb);
   }
   $('#gCmp').hidden=!mon;$('#gUpto').hidden=!(mon&&S.mtd);
@@ -765,7 +770,13 @@ $('#selMeasure').innerHTML=METRICS.map((n,i)=>`<option value="${i}">${n}</option
   });
 })();
 $('#selMeasure').addEventListener('change',e=>{S.measure=+e.target.value;S.sort={cluster:null,store:null};render()});
-$('#selM1').addEventListener('change',e=>{S.tm1=+e.target.value;render()});
+/* Target view: M-2 / M-1 month pickers in the table headers (changing M-1 moves M-2 to the month before it) */
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.classList||!t.classList.contains('tm-sel'))return;
+  const v=+t.value;
+  if(t.dataset.w==='m1'){S.tm1=v;S.tm2=ymShift(v,-1)}else S.tm2=v;
+  render();
+});
 $('#segBasis').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.tb=v;syncControls();render()}});
 $('#btnClearT').addEventListener('click',()=>{delete ALLT[tKey()];saveT();render()});
 /* typing a target %: overall -> all stores, cluster -> its stores, store -> that store (the last entry wins for its scope) */
