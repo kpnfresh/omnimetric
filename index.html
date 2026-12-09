@@ -309,11 +309,6 @@ footer{text-align:center;color:var(--faint);font-size:12px;padding:10px 0 4px}
         <input type="date" class="dateinp" id="inDate"></div>
       <div class="fg" id="gMeasure" hidden><label for="selMeasure">Metric shown by store</label>
         <select class="sel" id="selMeasure"></select></div>
-      <div class="fg" id="gBasis" hidden><span class="lbl" id="l-basis">Target % means</span>
-        <div class="seg" role="group" aria-labelledby="l-basis" id="segBasis">
-          <button type="button" data-v="growth" aria-pressed="true">Growth on M-1</button>
-          <button type="button" data-v="of" aria-pressed="false">% of M-1</button>
-        </div></div>
       <div class="fg" id="gClearT" hidden><span class="lbl" aria-hidden="true">&nbsp;</span>
         <button type="button" class="btn" id="btnClearT">Clear targets</button></div>
 
@@ -425,11 +420,14 @@ setDayCols(new Date(DATA.lastDate+'T00:00:00Z'));
 S.tm1=(DATA.monthLast[latestYm]<DATA.monthDays[latestYm])?ymShift(latestYm,-1):latestYm;   // M-1 = last completed month
 if(!months.includes(S.tm1))S.tm1=latestYm;
 S.tm2=ymShift(S.tm1,-1);                         // M-2 defaults to the month before M-1, can be changed
-S.tb='growth';                                   // 'growth': M-1 x (1 + t%)   |   'of': M-1 x t%
+S.tb='growth';                                   // target value = M-1 x (1 + target %)
 let ALLT={};try{ALLT=JSON.parse(localStorage.getItem('omni_targets_v1')||'{}')||{}}catch(_){ALLT={}}
 const saveT=()=>{try{localStorage.setItem('omni_targets_v1',JSON.stringify(ALLT))}catch(_){}};
-const tKey=()=>S.measure+'|'+S.channel+'|'+S.tb;      // targets are kept per metric, per channel, per meaning
-const tState=()=>{const k=tKey();if(!ALLT[k])ALLT[k]={cl:{},st:{}};return ALLT[k]};
+// targets are kept per metric and per channel (ECOM / POS). Overall = ECOM target + POS target.
+const tChans=()=>S.channel==='OVERALL'?['ECOM','POS']:[S.channel];
+const tKey=ch=>S.measure+'|'+ch+'|'+S.tb;
+const tState=ch=>{const k=tKey(ch);if(!ALLT[k])ALLT[k]={cl:{},st:{}};return ALLT[k]};
+const fmtP=v=>(Math.round(v*100)/100).toFixed(2);
 
 /* ---------- store selection ---------- */
 const stores=DATA.stores; // [id,name,cluster,fin]
@@ -443,11 +441,11 @@ function recomputeSel(){
 
 /* ---------- aggregation ---------- */
 const colKeys=()=>isG()?S.d:isT()?[S.tm2,S.tm1]:(S.gran==='month'?S.m:S.w);
-function compute(){
+function compute(chArg){
   const map=new Map();
   colKeys().forEach((k,i)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
   const acc=new Float64Array(stores.length*4*W);
-  const g=isG(),tg=isT(),mon=!g&&(tg||S.gran==='month'),ki=mon?1:2,ch=S.channel,mtd=mon&&S.mtd&&!tg,upto=S.upto;
+  const g=isG(),tg=isT(),mon=!g&&(tg||S.gran==='month'),ki=mon?1:2,ch=chArg||S.channel,mtd=mon&&S.mtd&&!tg,upto=S.upto;
   const rows=DATA.rows;
   for(let n=0;n<rows.length;n++){
     const r=rows[n],s=r[0];
@@ -564,14 +562,16 @@ function renderGrowth(grand,defs){
 }
 function renderTarget(){
   $('#gSummary').hidden=true;
-  const em=S.measure,pctM=PCT_METRICS.has(em),bs=S.tb==='growth'?0:100;
-  const T=tState(),M1=S.tm1,M2=S.tm2,MT=ymShift(M1,1);
-  const acc=compute();
+  const em=S.measure,pctM=PCT_METRICS.has(em),bs=0,ov=S.channel==='OVERALL';
+  const chans=tChans(),Ts=chans.map(tState),M1=S.tm1,M2=S.tm2,MT=ymShift(M1,1);
+  const acc=compute(),accs=ov?chans.map(c=>compute(c)):[acc];
   const idx=[...stores.keys()].filter(s=>sel[s]).sort(cmpStore);
-  // effective target % for a store: its own entry, else its cluster's, else the overall one, else the neutral default
-  const pOf=s=>{const a=T.st[stores[s][0]];if(a!==undefined)return a;const c=T.cl[stores[s][2]];if(c!==undefined)return c;return T.all!==undefined?T.all:bs};
-  const tvf=(m1,p)=>S.tb==='growth'?m1*(1+p/100):m1*p/100;
-  const imp=(m1,t)=>m1?(S.tb==='growth'?(t/m1-1)*100:t/m1*100):bs;
+  // effective target % for a store in one channel: its own entry, else its cluster's, else the all-stores one, else 0
+  const pOf=(T,s)=>{const a=T.st[stores[s][0]];if(a!==undefined)return a;const c=T.cl[stores[s][2]];if(c!==undefined)return c;return T.all!==undefined?T.all:bs};
+  // value to show in an input: the typed entry (Overall: only when ECOM and POS hold the same typed value)
+  const same=f=>{const v=Ts.map(f);return v.every(x=>x!==undefined&&x===v[0])?v[0]:undefined};
+  const tvf=(m1,p)=>m1*(1+p/100);
+  const imp=(m1,t)=>m1?(t/m1-1)*100:bs;
   const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:bs;
   const agg=(a,t,ps)=>{            // t = sum of the stores' target values
     const m2=valueAt(a,0,em),m1=valueAt(a,W,em);
@@ -580,24 +580,30 @@ function renderTarget(){
   };
   const grand=new Float64Array(4*W),clMap=new Map();let gt=0;const gps=[];
   const storeRows=idx.map(s=>{
-    const b=s*4*W,m2=valueAt(acc,b,em),m1=valueAt(acc,b+W,em),p=pOf(s),t=tvf(m1,p),st=stores[s];
+    const b=s*4*W,m2=valueAt(acc,b,em),m1=valueAt(acc,b+W,em),st=stores[s];
+    const ps=Ts.map(T=>pOf(T,s));
+    let t,p;
+    if(!ov){p=ps[0];t=tvf(m1,p)}
+    else if(pctM){p=em===16?ps[1]:em===18?ps[0]:mean(ps);t=tvf(m1,p)}   // Mob Pent = POS, Scan = ECOM, bills = average
+    else{t=accs.reduce((x,a,i)=>x+tvf(valueAt(a,b+W,em),ps[i]),0);p=imp(m1,t)}   // Overall = ECOM target + POS target
     addInto(grand,acc,b);gt+=t;gps.push(p);
     if(!clMap.has(st[2]))clMap.set(st[2],{a:new Float64Array(4*W),n:0,t:0,ps:[]});
     const o=clMap.get(st[2]);addInto(o.a,acc,b);o.n++;o.t+=t;o.ps.push(p);
-    return {m2,m1,t,pi:p,st,ex:T.st[st[0]]};
+    return {m2,m1,t,pi:p,st,ex:same(T=>T.st[st[0]])};
   });
-  const tin=(k,label,ex,ph)=>`<span class="tw"><input class="tin${ex!==undefined?' set':''}" type="number" step="0.1" inputmode="decimal" data-k="${esc(k)}" aria-label="Target % for ${esc(label)}" value="${ex!==undefined?ex:''}" placeholder="${(+ph).toFixed(1)}"><i>%</i></span>`;
+  const tin=(k,label,ex,ph)=>`<span class="tw"><input class="tin${ex!==undefined?' set':''}" type="number" step="0.01" inputmode="decimal" data-k="${esc(k)}" aria-label="Target % for ${esc(label)}" value="${ex!==undefined?ex:''}" placeholder="${fmtP(+ph)}"><i>%</i></span>`;
+  const chCap=ov?'ECOM + POS':'growth on M-1, '+S.channel;
   const cap=m=>DATA.monthLast[m]===undefined?'No data':mLabel(m);
   const mTh=(w,m)=>`<th><div class="gl">${w==='m1'?'M-1':'M-2'}</div><select class="sel tm-sel" data-w="${w}" aria-label="${w==='m1'?'M-1':'M-2'} month">${[...new Set([...months,m])].sort((a,b)=>b-a).map(v=>`<option value="${v}"${v===m?' selected':''}>${mLabel(v)}</option>`).join('')}</select><div class="cap${DATA.monthLast[m]===undefined?' warn':''}">${DATA.monthLast[m]===undefined?'No data':'Full month'}</div></th>`;
   const sTh=(kind,di,title,sub,cls)=>{const st=S.sort[kind],on=!!st&&st.i===di,ar=on?(st.dir===1?'&#9650;':'&#9660;'):'';
     return `<th${cls?` class="${cls}"`:''}${on?` aria-sort="${st.dir===1?'ascending':'descending'}"`:''}><button type="button" class="sortbtn" data-kind="${kind}" data-di="${di}" title="Sort by ${title}"><span>${title}</span><small>${sub}</small><span class="ar">${ar}</span></button></th>`};
-  const tinAll=`<div class="th-set"><span class="tw"><input class="tin all" type="number" step="0.1" inputmode="decimal" data-k="all" aria-label="Same target % for every store shown" title="Type a % and press Enter: applies to every store shown (clears store / cluster overrides)" placeholder="All"><i>%</i></span></div>`;
-  const head=(lead,kind)=>`<thead><tr>${lead.map(h=>`<th class="l">${h}</th>`).join('')}${mTh('m2',M2)}${mTh('m1',M1)}${sTh(kind,0,'MoM %','M-1 vs M-2')}<th><div class="gl">Target %</div><div class="cap">${S.tb==='growth'?'growth on M-1':'of M-1'}</div>${tinAll}</th>${sTh(kind,1,'Target value',mLabel(MT),'cur')}</tr></thead>`;
+  const tinAll=`<div class="th-set"><span class="tw"><input class="tin all" type="number" step="0.01" inputmode="decimal" data-k="all" aria-label="Same target % for every store shown" title="Type a % and press Enter: applies to every store shown (clears store / cluster overrides)${ov?'. In Overall it sets ECOM and POS to the same %':''}" placeholder="All"><i>%</i></span></div>`;
+  const head=(lead,kind)=>`<thead><tr>${lead.map(h=>`<th class="l">${h}</th>`).join('')}${mTh('m2',M2)}${mTh('m1',M1)}${sTh(kind,0,'MoM %','M-1 vs M-2')}<th><div class="gl">Target %</div><div class="cap">${chCap}</div>${tinAll}</th>${sTh(kind,1,'Target value',mLabel(MT),'cur')}</tr></thead>`;
   const sortRows=(rows,kind)=>{const st=S.sort[kind];if(!st)return rows;const k=r=>st.i===0?growth(r.m1,r.m2):r.t;return rows.slice().sort((a,b)=>st.dir*(k(a)-k(b)))};
   const cells=(a,inp)=>`<td class="n">${fmt(a.m2)}</td><td class="n">${fmt(a.m1)}</td><td class="p">${pill(growth(a.m1,a.m2))}</td><td class="t">${inp}</td><td class="n cur">${fmt(a.t)}</td>`;
   const tot=agg(grand,gt,gps);
-  const noneSet=!Object.keys(T.cl).length&&!Object.keys(T.st).length;
-  const totRow=n=>`<tr class="total"><td class="l" colspan="${n}">Grand total</td>${cells(tot,tin('all','all stores',(T.all!==undefined&&noneSet)?T.all:undefined,tot.pi))}</tr>`;
+  const totEx=same(T=>(!Object.keys(T.cl).length&&!Object.keys(T.st).length)?T.all:undefined);
+  const totRow=n=>`<tr class="total"><td class="l" colspan="${n}">Grand total</td>${cells(tot,tin('all','all stores',totEx,tot.pi))}</tr>`;
   const none='<div class="empty"><b>No stores match these filters</b>Clear a cluster or store filter to see data.</div>';
 
   const sBody=sortRows(storeRows,'tstore').map(r=>`<tr><td class="l id">${esc(r.st[3])}</td><td class="l id">${esc(r.st[0])}</td><td class="l">${esc(r.st[1])}</td><td class="l">${esc(r.st[2])}</td>${cells(r,tin('s:'+r.st[0],r.st[1],r.ex,r.pi))}</tr>`).join('');
@@ -605,8 +611,8 @@ function renderTarget(){
   const cRows=clNames.map(c=>{const o=clMap.get(c),a=agg(o.a,o.t,o.ps);a.c=c;a.o=o;return a});
   const cBody=sortRows(cRows,'tcluster').map(a=>{
     const c=a.c,o=a.o;
-    const under=stores.some(st=>st[2]===c&&T.st[st[0]]!==undefined);
-    return `<tr><td class="l">${esc(c)}</td><td class="l id">${o.n}</td>${cells(a,tin('c:'+c,c,(T.cl[c]!==undefined&&!under)?T.cl[c]:undefined,a.pi))}</tr>`;
+    const ex=same(T=>stores.some(st=>st[2]===c&&T.st[st[0]]!==undefined)?undefined:T.cl[c]);
+    return `<tr><td class="l">${esc(c)}</td><td class="l id">${o.n}</td>${cells(a,tin('c:'+c,c,ex,a.pi))}</tr>`;
   }).join('');
   $('#storeWrap').innerHTML=idx.length?`<table aria-label="store target table">${head(['Fin code','Store ID','Store name','Cluster'],'tstore')}<tbody>${sBody}${totRow(4)}</tbody></table>`:none;
   $('#clusterWrap').innerHTML=idx.length?`<table aria-label="cluster target table">${head(['Cluster','Stores'],'tcluster')}<tbody>${cBody}${totRow(2)}</tbody></table>`:none;
@@ -619,8 +625,8 @@ function renderTarget(){
   $('#kpis').innerHTML=
     tile('','M-2',cap(M2),fmtCompact(tot.m2))
    +tile('','M-1',cap(M1),fmtCompact(tot.m1),`<span class="k-pill">MoM ${pill(growth(tot.m1,tot.m2))}</span>`)
-   +tile('','Target %',S.tb==='growth'?'Growth on M-1, overall':'Share of M-1, overall',tot.pi.toFixed(1)+'%')
-   +tile(' lead',`Target <span class="badge">${mLabel(MT)}</span>`,'Sum of store targets',fmtCompact(tot.t),`<span class="k-pill">vs M-1 ${pill(growth(tot.t,tot.m1))}</span>`);
+   +tile('','Target %',ov?'Growth on M-1, ECOM + POS':'Growth on M-1, '+S.channel,fmtP(tot.pi)+'%')
+   +tile(' lead',`Target <span class="badge">${mLabel(MT)}</span>`,ov?'ECOM target + POS target':'Sum of store targets',fmtCompact(tot.t),`<span class="k-pill">vs M-1 ${pill(growth(tot.t,tot.m1))}</span>`);
 
   const bad=((em===16||em===17)&&S.channel==='ECOM')||(em===18&&S.channel==='POS');
   const hint=$('#hint');hint.hidden=!bad;
@@ -743,12 +749,9 @@ function syncSeg(id,val){document.querySelectorAll(`#${id} button`).forEach(b=>b
 function syncControls(){
   const g=isG(),t=isT(),x=g||t,mon=S.gran==='month'&&!x;
   $('#gGran').hidden=x;$('#gDate').hidden=!g;$('#gMeasure').hidden=!x;
-  $('#gBasis').hidden=!t;$('#gClearT').hidden=!t;
+  $('#gClearT').hidden=!t;
   if(x)$('#selMeasure').value=S.measure;
   if(g)$('#inDate').value=S.dd[0].toISOString().slice(0,10);
-  if(t){
-    syncSeg('segBasis',S.tb);
-  }
   $('#gCmp').hidden=!mon;$('#gUpto').hidden=!(mon&&S.mtd);
   syncSeg('segGran',S.gran);syncSeg('segCmp',S.mtd?'mtd':'full');syncSeg('segCh',S.channel);
   $('#selUpto').value=S.upto;
@@ -777,13 +780,13 @@ document.addEventListener('change',e=>{
   if(t.dataset.w==='m1'){S.tm1=v;S.tm2=ymShift(v,-1)}else S.tm2=v;
   render();
 });
-$('#segBasis').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.tb=v;syncControls();render()}});
-$('#btnClearT').addEventListener('click',()=>{delete ALLT[tKey()];saveT();render()});
-/* typing a target %: overall -> all stores, cluster -> its stores, store -> that store (the last entry wins for its scope) */
+$('#btnClearT').addEventListener('click',()=>{tChans().forEach(c=>delete ALLT[tKey(c)]);saveT();render()});
+/* typing a target %: all -> all stores, cluster -> its stores, store -> that store (the last entry wins for its scope) */
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.classList||!t.classList.contains('tin'))return;
-  const T=tState(),k=t.dataset.k,raw=t.value.trim(),v=raw===''?undefined:Number(raw);
+  const k=t.dataset.k,raw=t.value.trim(),v=raw===''?undefined:Number(raw);
   if(v!==undefined&&!isFinite(v))return;
+  tChans().forEach(ch=>{const T=tState(ch);      // Overall: the same % goes to ECOM and POS
   const put=(o,key)=>{if(v===undefined)delete o[key];else o[key]=v};
   const vis=[...stores.keys()].filter(i=>sel[i]);
   if(k==='all'){
@@ -794,6 +797,7 @@ document.addEventListener('change',e=>{
     if(ids.length===all.length){ids.forEach(i=>delete T.st[stores[i][0]]);put(T.cl,c)}
     else ids.forEach(i=>put(T.st,stores[i][0]));
   }else put(T.st,k.slice(2));
+  });
   saveT();
   setTimeout(()=>{      // re-draw, then keep the keyboard focus where Tab/Enter moved it
     const a=document.activeElement,fk=a&&a.dataset&&a.dataset.k;
