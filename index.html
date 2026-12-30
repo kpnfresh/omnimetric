@@ -201,6 +201,51 @@ table.ph td:first-child{white-space:normal;line-height:1.25}
 table.ph tr.total td:first-child{z-index:4;background:var(--totbg)}
 table.ph tr.gsel td:first-child{background:#E4EEE8;box-shadow:inset 3px 0 0 var(--gold),1px 0 0 var(--line)}
 
+/* 12-month view */
+.pct{color:var(--faint)}
+td.y .gr{display:block;font-size:11.5px;line-height:15px;margin-top:1px}
+td.y .gr.new{display:inline-block;padding:0 6px;font-size:10.5px}
+table.yr td{font-size:12.5px;padding-left:4px;padding-right:9px}
+table.yr.two td{height:48px;line-height:17px}
+table.yr thead th{padding-left:2px;padding-right:9px}
+table.yr th:first-child,table.yr td:first-child{padding-left:20px}
+table.yr th:last-child,table.yr td:last-child{padding-right:20px;font-weight:600;border-left:1px solid var(--line)}
+table.yr td.l small{display:block;font-size:11px;line-height:14px;font-weight:400;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
+table.yr td.mom .gr{margin:0;font-size:12.5px;line-height:18px}
+.yc{position:relative;display:grid;align-items:end;padding:10px 0 16px}
+.yc-l{padding:0 8px 0 20px;align-self:end;font-size:11.5px;line-height:16px;color:var(--faint);white-space:nowrap}
+.yc-k{display:flex;align-items:center;gap:7px;margin-top:4px;color:var(--muted)}
+.yc-k i{width:10px;height:10px;border-radius:3px;background:#3B7C60;flex:none}
+.yc-k i.b{background:var(--gold)} .yc-k i.c{background:var(--deep)}
+.yc-k i.t{height:0;border-top:2px dashed #9A6B00;border-radius:0;background:none;width:12px;margin-left:-1px}
+.yc-m{position:relative;display:flex;flex-direction:column;align-items:center;outline-offset:-2px}
+.yc-p{position:relative;height:172px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid #C9D2CC;
+  background:linear-gradient(var(--line-2),var(--line-2)) 0 22px/100% 1px no-repeat,linear-gradient(var(--line-2),var(--line-2)) 0 72px/100% 1px no-repeat,linear-gradient(var(--line-2),var(--line-2)) 0 122px/100% 1px no-repeat}
+.yc-p i{display:block;width:calc(100% - 16px);max-width:64px;min-width:48px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#4A8E70,#337055);transition:filter .15s}
+.yc-m:hover .yc-p i{filter:brightness(1.1)}
+.yc-m.cur .yc-p i{background:linear-gradient(180deg,#1B5741,var(--deep))}
+.yc-m.part .yc-p i{background:repeating-linear-gradient(135deg,#0F3B2B 0 6px,#1E5842 6px 12px)}
+.yc-m.best .yc-p i{background:linear-gradient(180deg,#DDBB4B,#C59C1D)}
+.yc-m .v{position:absolute;z-index:3;left:0;right:0;bottom:7px;text-align:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;letter-spacing:-.02em}
+.yc-m.best .v{color:#2A2100}
+.yc-m .v.out{color:var(--ink);letter-spacing:0}
+.yc-b{position:relative;z-index:4;margin-bottom:4px;padding:1px 8px;border-radius:999px;background:#FBF3D9;color:#6B4900;font-size:11px;line-height:16px;font-weight:600;white-space:nowrap}
+.yc-m .n{font-size:12px;font-weight:600;color:var(--ink-2);margin:8px 0 4px;line-height:16px;white-space:nowrap}
+.yc-m.cur .n{color:var(--accent-d);font-weight:700}
+.yc-m .gr{font-size:11.5px;line-height:16px;padding:1px 7px;border-radius:999px;background:var(--fill)}
+.yc-m .gr.up{background:#E4F5E9} .yc-m .gr.down{background:#FCE9E7} .yc-m .gr.new{background:var(--amber-bg)} .yc-m .gr.na{background:none}
+.yc>svg{position:absolute;pointer-events:none;z-index:2;overflow:visible}
+.yt{display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.yt svg{flex:none}
+.y-s{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+#yChart .panel-h{align-items:flex-start;padding-top:16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tip{position:absolute;z-index:6;top:-4px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:var(--r-s);padding:7px 11px;font-size:12px;line-height:17px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.yc-m:hover .tip,.yc-m:focus-visible .tip{opacity:1}
+.yc-m.e .tip{left:auto;right:0;transform:none}
+.yv .ms-btn{width:128px}
+.yv .filters{column-gap:14px}
+
 /* Target entry */
 .tw{display:inline-flex;align-items:center;gap:3px}
 .tw i{font-style:normal;color:var(--faint);font-size:12px}
@@ -285,6 +330,13 @@ td.nm{white-space:normal;line-height:1.25}
   .kpi.lead .k-label{font-size:14px} .kpi.lead .k-cap{font-size:12px}
   .kpi.lead .k-val{font-size:30px} .kpi.lead .k-pill,.kpi.lead .gr{font-size:12px}
   .panel-h{padding:10px 16px 8px;flex-wrap:wrap}
+  .yv .ms-btn{width:154px}
+  #yWrap{overflow-x:auto}
+  .yc{width:max-content;padding:10px 10px 14px}
+  .yc-p i{width:54px}
+  #yChart .ph-r{justify-content:flex-start}
+  .yc-l{display:none}
+  table.yr td.l small{white-space:normal}
   .tin{height:32px;font-size:16px;width:64px}
   .ms-search,.side-s input{font-size:16px}
   .tbl-wrap.scroll{max-height:calc(100vh - 60px)}
@@ -342,6 +394,13 @@ td.nm{white-space:normal;line-height:1.25}
           <button type="button" data-v="week" aria-pressed="false">Week</button>
         </div></div>
 
+      <div class="fg" id="gMeasure" hidden><label for="selMeasure" id="l-meas">Metric shown by store</label>
+        <select class="sel" id="selMeasure"></select></div>
+      <div class="fg" id="gYT" hidden><label for="selYT">12 months up to</label>
+        <select class="sel" id="selYT"></select></div>
+      <div class="fg" id="gYF" hidden><label for="selYF">Start month</label>
+        <select class="sel" id="selYF"></select></div>
+
       <div class="fg" id="gCmp"><span class="lbl" id="l-cmp">Month comparison</span>
         <div class="seg" role="group" aria-labelledby="l-cmp" id="segCmp">
           <button type="button" data-v="full" aria-pressed="true">Full month</button>
@@ -353,8 +412,6 @@ td.nm{white-space:normal;line-height:1.25}
 
       <div class="fg" id="gDate" hidden><label for="inDate">D-1 date</label>
         <input type="date" class="dateinp" id="inDate"></div>
-      <div class="fg" id="gMeasure" hidden><label for="selMeasure">Metric shown by store</label>
-        <select class="sel" id="selMeasure"></select></div>
       <div class="fg" id="gBasis" hidden><span class="lbl" id="l-basis">Target % means</span>
         <div class="seg" role="group" aria-labelledby="l-basis" id="segBasis">
           <button type="button" data-v="growth" aria-pressed="true">Growth on M-1</button>
@@ -377,8 +434,19 @@ td.nm{white-space:normal;line-height:1.25}
 
   <section class="kpis" id="kpis" aria-label="Key figures"></section>
 
+  <section class="card panel" id="yChart" aria-label="Month by month chart" hidden>
+    <div class="panel-h"><div><h2 id="yTitle"></h2><p class="y-s" id="yNote"></p></div>
+      <div class="ph-r"><span class="yt" id="yTrend"></span><label class="vh" for="selChart">Chart metric</label><select class="sel" id="selChart"></select></div></div>
+    <div id="yWrap"></div>
+  </section>
+
   <section class="card panel" id="gSummary" aria-label="Metric-wise growth" hidden>
-    <div class="panel-h"><h2>Metric-wise growth</h2><span id="gNote"></span></div>
+    <div class="panel-h"><h2 id="gTitle">Metric-wise growth</h2><div class="ph-r"><span id="gNote"></span>
+      <div class="seg" role="group" aria-label="Show in the tables" id="segShow" hidden>
+        <button type="button" data-v="both" aria-pressed="true">Value and MoM</button>
+        <button type="button" data-v="val" aria-pressed="false">Value</button>
+        <button type="button" data-v="mom" aria-pressed="false">MoM %</button>
+      </div></div></div>
     <div class="tbl-wrap" id="gWrap"></div>
   </section>
 
@@ -417,7 +485,7 @@ const METRICS=['Orders','GMV','FnV sale','Fruits sale','Vegetables sale','Milk s
   'Salad sale','Loose provision sale','Own brand sale','FMCG sale','Staples sale','Ice cream sale','Rice bag qty','Salad qty',
   'Mobile penetration %','Redemption','Scan %','Fruit Bills %','Veg Bills %','PL Bills %'];
 const PCT_METRICS=new Set([16,18,19,20,21]);
-const GROWTH=22, TARGET=23, GL=['D-1','D-2','SDLW','SDLM'],
+const GROWTH=22, TARGET=23, YEAR=24, GL=['D-1','D-2','SDLW','SDLM'],
   GT=['Selected day','Day before','Same day last week','Same date last month'];
 const isMoney=m=>m>=1&&m<=13;                     // shown with a rupee sign in the cards
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -470,7 +538,7 @@ function defaultPeriods(){
 defaultPeriods();
 
 /* ---------- Growth: D-1 / D-2 / SDLW / SDLM ---------- */
-const isG=()=>S.metric===GROWTH, isT=()=>S.metric===TARGET, eff=()=>(isG()||isT())?S.measure:S.metric, curIdx=()=>isG()?0:3;
+const isG=()=>S.metric===GROWTH, isT=()=>S.metric===TARGET, isY=()=>S.metric===YEAR, eff=()=>(isG()||isT()||isY())?S.measure:S.metric, curIdx=()=>isG()?0:3;
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dkey=d=>d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate();
 const addDays=(d,n)=>new Date(d.getTime()+n*864e5);
@@ -490,6 +558,10 @@ function defaultTargetMonths(){
   S.tm2=ymShift(S.tm1,-1);
 }
 defaultTargetMonths();
+/* 12-month view: any run of up to 12 months */
+function setYearTo(v){S.yto=v;S.yfrom=Math.max(ymShift(v,-11),months[0])}
+function defaultYear(){setYearTo(latestYm);S.ymtd=false;S.yupto=DATA.monthLast[latestYm];S.ysh='both'}
+defaultYear();
 S.tb='growth';                                   // 'growth': M-1 x (1 + t%)   |   'of': M-1 x t%
 let ALLT={};try{ALLT=JSON.parse(localStorage.getItem('omni_targets_v1')||'{}')||{}}catch(_){ALLT={}}
 const saveT=()=>{try{localStorage.setItem('omni_targets_v1',JSON.stringify(ALLT))}catch(_){}};
@@ -507,12 +579,13 @@ function recomputeSel(){
 }
 
 /* ---------- aggregation ---------- */
-const colKeys=()=>isG()?S.d:isT()?[S.tm2,S.tm1]:(S.gran==='month'?S.m:S.w);
+const colKeys=()=>isY()?S.yc.keys:isG()?S.d:isT()?[S.tm2,S.tm1]:(S.gran==='month'?S.m:S.w);
 function compute(){
   const map=new Map();
   colKeys().forEach((k,i)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
-  const acc=new Float64Array(stores.length*4*W);
-  const g=isG(),tg=isT(),mon=!g&&(tg||S.gran==='month'),ki=mon?1:2,ch=S.channel,mtd=mon&&S.mtd&&!tg,upto=S.upto;
+  const NC=isY()?colKeys().length:4,caps=isY()?S.yc.caps:null;
+  const acc=new Float64Array(stores.length*NC*W);
+  const g=isG(),tg=isT(),mon=!g&&(tg||isY()||S.gran==='month'),ki=mon?1:2,ch=S.channel,mtd=mon&&S.mtd&&!tg&&!caps,upto=S.upto;
   const rows=DATA.rows;
   for(let n=0;n<rows.length;n++){
     const r=rows[n],s=r[0];
@@ -523,7 +596,8 @@ function compute(){
     const list=map.get(g?r[1]*100+r[3]:r[ki]); if(!list)continue;
     if(mtd&&r[3]>upto)continue;
     for(let q=0;q<list.length;q++){
-      const o=(s*4+list[q])*W;
+      if(caps&&r[3]>caps[list[q]])continue;
+      const o=(s*NC+list[q])*W;
       for(let m=0;m<NM;m++)acc[o+m]+=r[5+m];
       if(src===1)acc[o+POSORD]+=r[5];
       if(src===0&&r[5+NM]>0){acc[o+SSUM]+=r[5+NM];acc[o+SN]++}
@@ -548,12 +622,12 @@ const firstOf=m=>S.channel==='ECOM'?FIRST[m][0]:S.channel==='POS'?FIRST[m][1]:Ma
 function periodEnd(p){
   const k=colKeys()[p];
   if(isG())return k;
-  if(isT()||S.gran==='month')return k*100+31;
+  if(isT()||isY()||S.gran==='month')return k*100+31;
   return dkey(addDays(weekMon(k),6));
 }
 function periodHas(p){
   const k=colKeys()[p];
-  return isG()?dayHas.has(k):(isT()||S.gran==='month')?DATA.monthLast[k]!==undefined:DATA.weekDays[k]!==undefined;
+  return isG()?dayHas.has(k):(isT()||isY()||S.gran==='month')?DATA.monthLast[k]!==undefined:DATA.weekDays[k]!==undefined;
 }
 /* a value, or null when there is nothing to show (store not trading, or metric not recorded yet) */
 function cellVal(a,base,p,m){
@@ -571,7 +645,7 @@ function gr(a,base,d,m){
   if(r!==null&&b===null&&a[base+d.b*W]===0&&periodHas(d.b)&&firstOf(m)<=periodEnd(d.b))return 'new';   // store was not open in the base period
   return change(r,b,m);
 }
-function addInto(t,a,base){for(let i=0;i<4*W;i++)t[i]+=a[base+i]}
+function addInto(t,a,base){for(let i=0;i<t.length;i++)t[i]+=a[base+i]}
 const pctDefs=()=>isG()?[{r:0,b:1,t:'DoD'},{r:0,b:2,t:'WoW'},{r:0,b:3,t:'MoM'}]:S.gran==='month'
   ?[{r:1,b:0,t:'MoM'},{r:3,b:2,t:'MoM'},{r:2,b:0,t:'YoY'},{r:3,b:1,t:'YoY'}]
   :[{r:1,b:0,t:'WoW'},{r:3,b:2,t:'WoW'},{r:2,b:0,t:'YoY'},{r:3,b:1,t:'YoY'}];
@@ -760,9 +834,143 @@ function renderTarget(){
   fitTables();
 }
 const storeNote=n=>`${METRICS[eff()]}${isMoney(eff())?' in \u20b9':''}, ${n} store${n===1?'':'s'}`;
+/* ---------- 12-month view ---------- */
+function yearCols(){
+  const list=[];for(let k=S.yfrom;k<=S.yto;k=ymShift(k,1))list.push(k);
+  const upto=S.ymtd?S.yupto:31,keys=[ymShift(S.yfrom,-1),...list],caps=keys.map(()=>upto);
+  const L=S.yto,partial=DATA.monthLast[L]<Math.min(upto,DATA.monthDays[L]);
+  // running month: its MoM is taken against the same days of the month before, not the full month
+  if(partial){keys.push(ymShift(L,-1));caps.push(DATA.monthLast[L])}
+  return {list,n:list.length,upto,keys,caps,partial};
+}
+const yF=(v,m)=>{
+  if(v===null)return DASH;
+  if(PCT_METRICS.has(m))return v.toFixed(1)+'%';
+  const a=Math.abs(v);
+  return a>=1e7?(v/1e7).toFixed(2)+' Cr':a>=1e5?(v/1e5).toFixed(2)+' L':nf0.format(Math.round(v));
+};
+function yearRow(a,base,m){          // values and MoM for the chosen months, plus the figure for all of them together
+  const Y=S.yc,v=[],g=[],t=new Float64Array(W);
+  for(let p=1;p<=Y.n;p++){
+    v.push(cellVal(a,base,p,m));
+    g.push(gr(a,base,{r:p,b:Y.partial&&p===Y.n?Y.n+1:p-1},m));
+    for(let i=0;i<W;i++)t[i]+=a[base+p*W+i];
+  }
+  return {v,mom:g,tot:v.every(x=>x===null)?null:valueAt(t,0,m)};
+}
+const yOrder=()=>{const o=S.yc.list.map((_,i)=>i);return isPhone()?o.reverse():o};
+const yTotName=m=>PCT_METRICS.has(m)?'Average':'Total';
+const yPill=(g,m)=>typeof g==='number'&&!PCT_METRICS.has(m)&&g>=10?`<span class="gr up" title="${nf0.format(Math.round(g*100))}%"><i>&#9650;</i>&gt;999%</span>`:pill(g,m);   // tiny base month: the exact figure is on hover
+function yTint(g,m){                 // MoM-only mode: light shade, stronger for bigger moves
+  if(typeof g!=='number')return '';
+  const x=Math.min(1,Math.abs(g)/(PCT_METRICS.has(m)?10:.2));if(x<.02)return '';
+  const c=`rgba(${g>0?'19,128,58':'196,40,31'},${(.04+x*.2).toFixed(3)})`;
+  return ` style="background-image:linear-gradient(${c},${c})"`;
+}
+function yCells(r,m){
+  const L=S.yc.n-1,sh=S.ysh;
+  return yOrder().map(i=>{
+    const x=r.v[i],c=i===L?' cur':'',tip=`${mLabel(S.yc.list[i])}: ${fmtM(x,m)}`;
+    if(sh==='mom')return `<td class="y mom" title="${tip}"${yTint(r.mom[i],m)}>${yPill(r.mom[i],m)}</td>`;
+    return `<td class="y${c}${x===null?' na':''}" title="${tip}">${yF(x,m)}${sh==='both'&&x!==null?yPill(r.mom[i],m):''}</td>`;
+  }).join('')+`<td class="n" title="${fmtM(r.tot,m)}">${yF(r.tot,m)}</td>`;
+}
+/* straight-line trend through the complete months */
+function yearTrend(v,full,m){
+  if(full.length<3)return null;
+  const n=full.length,mx=full.reduce((s,i)=>s+i,0)/n,my=full.reduce((s,i)=>s+v[i],0)/n;
+  const b=full.reduce((s,i)=>s+(i-mx)*(v[i]-my),0)/full.reduce((s,i)=>s+(i-mx)**2,0),a=my-b*mx;
+  if(!my)return null;
+  const pts=PCT_METRICS.has(m),r=pts?b:b/my*100,flat=Math.abs(r)<.25,c=flat?'var(--muted)':r>0?'var(--up)':'var(--down)';
+  const d=flat?'M2 8h11M9 4l4 4-4 4':r>0?'M3 13 13 3M6 3h7v7':'M3 3l10 10M13 6v7H6';
+  const txt=flat?'Trend is flat':`Trend ${r>0?'up':'down'} ${Math.abs(r).toFixed(1)}${pts?' pts':'%'} a month`;
+  return {a,b,html:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span style="color:${c}" title="Average monthly change across the ${n} complete months shown">${txt}</span>`};
+}
+function drawTrend(){                // drawn in real pixels, so it is redone when the window size changes
+  const g=$('#yWrap .yc'),L=S.yline;if(!g)return;
+  const old=g.querySelector(':scope>svg');if(old)old.remove();
+  if(!L||!isY())return;
+  const ps=g.querySelectorAll('.yc-p'),G=g.getBoundingClientRect(),A=ps[L.from].getBoundingClientRect(),B=ps[L.to].getBoundingClientRect();
+  const x1=A.left-G.left+A.width/2,x2=B.left-G.left+B.width/2,H=A.height,top=A.top-G.top;
+  const y=i=>top+H-Math.max(3,Math.min(H-4,(L.a+L.b*i)*L.k)),y1=y(L.from),y2=y(L.to),t=Math.atan2(y2-y1,x2-x1);
+  const h=s=>`${(x2-10*Math.cos(t+s)).toFixed(1)} ${(y2-10*Math.sin(t+s)).toFixed(1)}`,line=`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,head=`M${h(.5)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${h(-.5)}`;
+  g.insertAdjacentHTML('beforeend',`<svg style="left:0;top:0;width:${G.width}px;height:${G.height}px" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="${line}${head}" stroke="#fff" stroke-width="3.6" stroke-opacity=".55"/><path d="${line}" stroke="#9A6B00" stroke-width="2" stroke-dasharray="5 5"/><path d="${head}" stroke="#9A6B00" stroke-width="2.4"/></svg>`);
+}
+window.addEventListener('resize',drawTrend);
+const yWidth=()=>Math.min(76.2/S.yc.n,9.5);
+function yTable(label,kind,leadName,body,m){
+  const Y=S.yc,ws=yWidth(),two=S.ysh==='both'||kind?' two':'';
+  const cap=i=>Y.partial&&i===Y.n-1?`1\u2013${DATA.monthLast[Y.list[i]]}`:'';
+  const th=(i,title,sub,cls)=>kind?sortTh(kind,i,title,sub?[sub]:[],`Sort by ${title}`,cls||'y')
+    :`<th class="${cls||'y'}"><div>${title}</div>${sub?`<div class="cap warn">${sub}</div>`:''}</th>`;
+  const head=`<thead><tr><th class="l">${leadName}</th>${yOrder().map(i=>th(i,mLabel(Y.list[i]),cap(i),i===Y.n-1&&S.ysh!=='mom'?'y cur':'y')).join('')}${kind?th(Y.n,yTotName(m)):'<th>Total / avg</th>'}</tr></thead>`;
+  return tableTag(label,[[0,134]],[...Y.list.map(()=>[ws,80]),[7.8,92]]).replace(/^<table( class="ph")?/,`<table class="yr${two}${isPhone()?' ph':''}"`)+head+`<tbody>${body}</tbody></table>`;
+}
+function renderYear(){
+  $('#storeFill').hidden=true;$('#clusterFill').hidden=true;$('#gSummary').hidden=false;
+  const Y=S.yc=yearCols(),NC=Y.keys.length,m=S.measure,acc=compute(),L=Y.n-1;
+  const idx=[...stores.keys()].filter(s=>sel[s]).sort(cmpStore),grand=new Float64Array(NC*W),clMap=new Map();
+  const lead=(a,b,tip)=>`<td class="l" title="${esc(tip||a)}">${esc(a)}<small>${esc(b)}</small></td>`;
+  const row=(a,base,ld)=>{const r=yearRow(a,base,m);r.g=[...(S.ysh==='mom'?r.mom:r.v),r.tot];r.lead=ld;return r};
+  const sRows=idx.map(s=>{
+    const base=s*NC*W,st=stores[s];addInto(grand,acc.subarray(base,base+NC*W),0);
+    if(!clMap.has(st[2]))clMap.set(st[2],{a:new Float64Array(NC*W),n:0});
+    const c=clMap.get(st[2]);addInto(c.a,acc,base);c.n++;
+    return row(acc,base,lead(st[1],isPhone()?st[2]:`${st[0]}, ${st[2]}`,`${st[1]} (${st[3]})`));
+  });
+  const cRows=[...clMap.keys()].sort((a,b)=>a.localeCompare(b)).map(c=>{const o=clMap.get(c);return row(o.a,0,lead(c,`${o.n} store${o.n===1?'':'s'}`))});
+  const tot=yearRow(grand,0,m),range=`${mLabel(S.yfrom)} to ${mLabel(S.yto)}`;
+  const tb=(kind,name,rows)=>{
+    if(!idx.length)return '<div class="empty"><b>No stores match these filters</b>Clear a cluster or store filter to see data.</div>';
+    const b=sortRows(kind,rows).map(r=>`<tr>${r.lead}${yCells(r,m)}</tr>`).join('')+`<tr class="total"><td class="l">Grand total</td>${yCells(tot,m)}</tr>`;
+    return yTable(`${kind} month by month`,kind,name,b,m);
+  };
+  $('#storeWrap').innerHTML=tb('store','Store name',sRows);
+  $('#clusterWrap').innerHTML=tb('cluster','Cluster',cRows);
+  $('#gWrap').innerHTML=yTable('Metric-wise month by month','','Metric',METRICS.map((nm,k)=>
+    `<tr class="${k===m?'gsel':''}"><td class="l"><button type="button" class="rowbtn" data-m="${k}" aria-pressed="${k===m}" title="Show ${esc(nm)} by store and cluster">${esc(nm)}</button></td>${yCells(yearRow(grand,0,k),k)}</tr>`).join(''),m);
+  $('#gNote').textContent='Select a metric to see it by store and cluster';
+  $('#storeNote').textContent=storeNote(idx.length);
+  $('#clusterNote').textContent=`${clMap.size} cluster${clMap.size===1?'':'s'}`;
+  $('#chipMetric').textContent='MoM Comparison: '+METRICS[m];
+
+  /* cards */
+  const last=DATA.monthLast[S.yto],full=Y.list.map((_,i)=>i).filter(i=>tot.v[i]!==null&&!(Y.partial&&i===L));
+  const num=tot.mom.filter(x=>typeof x==='number'),up=num.filter(x=>x>0).length;
+  const by=full.slice().sort((a,b)=>tot.v[b]-tot.v[a]),hi=by[0],lo=by[by.length-1];
+  const avg=!full.length?null:PCT_METRICS.has(m)?tot.tot:full.reduce((s,i)=>s+tot.v[i],0)/full.length;
+  const days=Y.partial?`Partial: day 1\u2013${last}`:S.ymtd?`Day 1\u2013${Math.min(S.yupto,DATA.monthDays[S.yto])}`:'Full month';
+  const card=(cls,label,capt,v,foot,w)=>`<article class="card kpi${cls}"><div class="k-label">${label}</div><div class="k-cap${w?' warn':''}">${capt}</div>
+    <div class="k-val${v===null?' off':''}" title="${esc(fmt(v))}">${fmtCompact(v)}</div><div class="k-pills"><span class="k-pill">${foot}</span></div></article>`;
+  const mc=(name,i)=>i===undefined?card('',name,'No data',null,DASH):card('',name,mLabel(Y.list[i]),tot.v[i],'MoM '+pill(tot.mom[i],m));
+  $('#kpis').innerHTML=card(' lead',`${mLabel(S.yto)}<span class="badge">${S.yto===latestYm?'Latest':'Selected'}</span>`,days,tot.v[L],(Y.partial?`MoM, vs ${mLabel(ymShift(S.yto,-1))} day 1\u2013${last} `:'MoM ')+pill(tot.mom[L],m),Y.partial)
+    +mc('Highest month',hi)+mc('Lowest month',lo)
+    +card('','Monthly average',PCT_METRICS.has(m)?range:`${full.length} ${Y.partial?'complete ':''}month${full.length===1?'':'s'}`,avg,`Grew MoM in ${up} of ${num.length} months`);
+
+  /* chart: same column widths as the tables below, so each bar stands over its month */
+  $('#selChart').value=m;
+  $('#yTitle').textContent=`${METRICS[m]}, ${range}`;
+  $('#yNote').textContent=Y.partial?`${mLabel(S.yto)} has data to day ${last}; its MoM uses the same days of ${mLabel(ymShift(S.yto,-1))}`:S.ymtd?`Day 1\u2013${S.yupto} of every month`:'Full months';
+  const mx=Math.max(...tot.v.map(x=>x||0),0),ws=yWidth(),BH=150,trend=yearTrend(tot.v,full,m);
+  $('#yTrend').innerHTML=trend?trend.html:'';
+  $('#yWrap').innerHTML=`<div class="yc" style="grid-template-columns:${isPhone()?`repeat(${Y.n},58px)`:`minmax(0,1fr) repeat(${Y.n},${ws}%) 7.8%`}"><div class="yc-l">${isMoney(m)?'Value in \u20b9':''}<div class="yc-k"><i class="b"></i>Best month</div><div class="yc-k"><i class="c"></i>${S.yto===latestYm?'Latest':'Selected'} month</div>${trend?'<div class="yc-k"><i class="t"></i>Trend</div>':''}</div>`+Y.list.map((k,i)=>{
+    const v=tot.v[i],h=mx&&v?Math.max(2,v/mx*BH):0,best=i===hi&&v,p=Y.partial&&i===L;
+    return `<div class="yc-m${i===L?' cur':''}${p?' part':''}${best?' best':''}${i>=Y.n-2?' e':''}" tabindex="0" aria-label="${mLabel(k)}: ${fmtM(v,m)}"><div class="yc-p">${best?'<span class="yc-b">Best month</span>':''}<i style="height:${h.toFixed(1)}px"></i><span class="v${h<28?' out':''}"${h<28?` style="bottom:${(h+4).toFixed(0)}px"`:''}>${yF(v,m)}</span></div>
+      <span class="n">${mLabel(k)}</span>${yPill(tot.mom[i],m)}<div class="tip">${mLabel(k)}${p?`, day 1\u2013${last}`:''}<br>${isMoney(m)&&v!==null?'\u20b9':''}${fmtM(v,m)}</div></div>`;
+  }).join('')+'</div>';
+  S.yline=trend&&mx?{a:trend.a,b:trend.b,from:full[0],to:full[full.length-1],k:BH/mx}:null;drawTrend();
+  if(isPhone())$('#yWrap').scrollLeft=1e5;
+  const bad=((m===16||m===17)&&S.channel==='ECOM')||(m===18&&S.channel==='POS'),hint=$('#hint');hint.hidden=!bad;
+  if(bad)hint.textContent=`${METRICS[m]} is recorded on ${m===18?'ECOM':'POS'} only. Switch Channel to ${m===18?'ECOM':'POS'} or Overall to see values.`;
+  fitTables();
+}
 let last=null;
 function render(){
   filterSummary();
+  const y=isY();
+  document.body.classList.toggle('yv',y);$('#yChart').hidden=!y;$('#segShow').hidden=!y;$('#gTitle').textContent=y?'Metric-wise, month by month':'Metric-wise growth';
+  if(y){renderYear();return}
   if(isT()){renderTarget();return}
   $('#storeFill').hidden=true;$('#clusterFill').hidden=true;
   const active=document.activeElement;
@@ -876,22 +1084,28 @@ const msStore=Multi($('#msStore'),{noun:'stores',set:S.stores,num:true,
 /* ---------- controls ---------- */
 function syncSeg(id,val){document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val))}
 function syncControls(){
-  const g=isG(),t=isT(),x=g||t,mon=S.gran==='month'&&!x;
+  const g=isG(),t=isT(),y=isY(),x=g||t||y,mon=y||(S.gran==='month'&&!x),mtd=y?S.ymtd:S.mtd;
   $('#gGran').hidden=x;$('#gDate').hidden=!g;$('#gMeasure').hidden=!x;
   $('#gBasis').hidden=!t;
+  $('#gYT').hidden=!y;$('#gYF').hidden=!y;$('#l-meas').textContent=y?'Metric':'Metric shown by store';
+  if(y){
+    const op=(l,v)=>l.slice().reverse().map(k=>`<option value="${k}"${k===v?' selected':''}>${mLabel(k)}</option>`).join('');
+    $('#selYT').innerHTML=op(months,S.yto);$('#selYF').innerHTML=op(months.filter(k=>k<=S.yto&&k>=ymShift(S.yto,-11)),S.yfrom);
+    syncSeg('segShow',S.ysh);
+  }
   if(x)$('#selMeasure').value=S.measure;
   if(g)$('#inDate').value=S.dd[0].toISOString().slice(0,10);
   if(t)syncSeg('segBasis',S.tb);
-  $('#gCmp').hidden=!mon;$('#gUpto').hidden=!(mon&&S.mtd);
-  syncSeg('segGran',S.gran);syncSeg('segCmp',S.mtd?'mtd':'full');syncSeg('segCh',S.channel);
-  $('#selUpto').value=S.upto;
+  $('#gCmp').hidden=!mon;$('#gUpto').hidden=!(mon&&mtd);
+  syncSeg('segGran',S.gran);syncSeg('segCmp',mtd?'mtd':'full');syncSeg('segCh',S.channel);
+  $('#selUpto').value=y?S.yupto:S.upto;
 }
 $('#selUpto').innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
 $('#segGran').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.gran=v;S.sort={cluster:null,store:null};syncControls();render()}});
-$('#segCmp').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.mtd=v==='mtd';syncControls();render()}});
+$('#segCmp').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){if(isY())S.ymtd=v==='mtd';else S.mtd=v==='mtd';syncControls();render()}});
 $('#segCh').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.channel=v;syncControls();render()}});
-$('#selUpto').addEventListener('change',e=>{S.upto=+e.target.value;render()});
-$('#selMeasure').innerHTML=METRICS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('#selUpto').addEventListener('change',e=>{if(isY())S.yupto=+e.target.value;else S.upto=+e.target.value;render()});
+$('#selChart').innerHTML=$('#selMeasure').innerHTML=METRICS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 (function(){
   const inDate=$('#inDate'),mx=new Date(DATA.lastDate+'T00:00:00Z');
   inDate.min=String(months[0]).slice(0,4)+'-'+String(months[0]).slice(4)+'-01';
@@ -903,6 +1117,10 @@ $('#selMeasure').innerHTML=METRICS.map((n,i)=>`<option value="${i}">${n}</option
   });
 })();
 $('#selMeasure').addEventListener('change',e=>{S.measure=+e.target.value;S.sort={cluster:null,store:null};render()});
+$('#selChart').addEventListener('change',e=>{S.measure=+e.target.value;S.sort={cluster:null,store:null};syncControls();render()});
+$('#selYT').addEventListener('change',e=>{setYearTo(+e.target.value);S.sort={cluster:null,store:null};syncControls();render()});
+$('#selYF').addEventListener('change',e=>{S.yfrom=+e.target.value;S.sort={cluster:null,store:null};syncControls();render()});
+$('#segShow').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.ysh=v;S.sort={cluster:null,store:null};syncControls();render()}});
 $('#segBasis').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.tb=v;syncControls();render()}});
 $('#btnClearT').addEventListener('click',()=>{
   const ch=S.channel==='OVERALL'?'Overall':S.channel;
@@ -993,8 +1211,9 @@ const CHAN={16:'pos',17:'pos',18:'ecom'};
 const CHAN_TXT={pos:'Recorded on POS only',ecom:'Recorded on ECOM only'};
 METRIC_ICONS[TARGET]=IC('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>');
 METRIC_ICONS[GROWTH]=IC('<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>');
-const lab=m=>m===GROWTH?'Growth':m===TARGET?'Target':METRICS[m];
-const GROUPS=[['Overview',[GROWTH,TARGET]],['Sales',[0,1,2,3,4,5,6,7,8,9,10,11,12,13]],['Quantity',[14,15]],['Customer',[16,17,18]],['Bills',[19,20,21]]];
+METRIC_ICONS[YEAR]=IC('<path d="M3 21h18"/><path d="M6 17v-5"/><path d="M10 17V8"/><path d="M14 17v-7"/><path d="M18 17V4"/>');
+const lab=m=>m===YEAR?'MoM Comparison':m===GROWTH?'Growth':m===TARGET?'Target':METRICS[m];
+const GROUPS=[['Overview',[GROWTH,YEAR,TARGET]],['Sales',[0,1,2,3,4,5,6,7,8,9,10,11,12,13]],['Quantity',[14,15]],['Customer',[16,17,18]],['Bills',[19,20,21]]];
 function drawMetrics(){
   const q=$('#metricSearch').value.trim().toLowerCase();
   const item=m=>{
@@ -1010,6 +1229,7 @@ function drawMetrics(){
 $('#metricSearch').addEventListener('input',drawMetrics);
 $('#metricList').addEventListener('click',e=>{
   const b=e.target.closest('.mi');if(!b)return;
+  if(+b.dataset.m===YEAR&&!isY())S.measure=1;        // MoM Comparison always opens on GMV
   S.metric=+b.dataset.m;S.sort={cluster:null,store:null};syncControls();drawMetrics();render();
   if(isMobile())setSide(false);
 });
@@ -1024,15 +1244,16 @@ $('#scrim').addEventListener('click',()=>setSide(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isMobile())setSide(false)});
 $('#btnReset').addEventListener('click',()=>{      // everything in the filter row goes back to its default; targets are kept
   S.clusters.clear();S.stores.clear();S.channel='OVERALL';S.gran='month';S.measure=1;S.sort={cluster:null,store:null};
-  defaultPeriods();defaultTargetMonths();setDayCols(new Date(DATA.lastDate+'T00:00:00Z'));
+  defaultPeriods();defaultTargetMonths();defaultYear();setDayCols(new Date(DATA.lastDate+'T00:00:00Z'));
   syncControls();msCluster.draw();msStore.draw();recomputeSel();render();
 });
 /* phone: filters fold into one button that says what is applied */
 function filterSummary(){
   const n=(set,one,many)=>set.size?set.size+' '+(set.size===1?one:many):'',p=[];
-  if(isG())p.push(fmtDay(S.dd[0]));
+  if(isY())p.push(`${mLabel(S.yfrom)} to ${mLabel(S.yto)}`,S.ymtd?'MTD to day '+S.yupto:'');
+  else if(isG())p.push(fmtDay(S.dd[0]));
   else if(!isT())p.push(S.gran==='week'?'Week':S.mtd?'MTD to day '+S.upto:'Full month');
-  if(isG()||isT())p.push(METRICS[S.measure]);
+  if(isG()||isT()||isY())p.push(METRICS[S.measure]);
   p.push(S.channel==='OVERALL'?'Overall':S.channel,n(S.clusters,'cluster','clusters'),n(S.stores,'store','stores')||'All stores');
   $('#fSum').textContent=p.filter(Boolean).join(', ');
 }
